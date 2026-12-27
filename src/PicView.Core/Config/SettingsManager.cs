@@ -362,6 +362,7 @@ public static class SettingsManager
             StartUp = new StartUp(),
             Navigation = new Navigation(),
             Animation = new AnimationSettings(),
+            GridOverlay = new GridOverlaySettings(),
             Version = SettingsConfiguration.CurrentSettingsVersion
         };
 
@@ -563,6 +564,7 @@ public static class SettingsManager
         existingSettings.Zoom ??= GetDefaultZoom();
         existingSettings.Navigation ??= new Navigation();
         existingSettings.Animation ??= new AnimationSettings();
+        existingSettings.GridOverlay = PicView.Core.GridOverlay.GridOverlayLayout.Normalize(existingSettings.GridOverlay);
 
         existingSettings.Version = SettingsConfiguration.CurrentSettingsVersion;
         return existingSettings;

@@ -203,6 +203,7 @@ public static class KeybindCategoryDefinition
         (Actions.Flip, t.Flip ?? string.Empty),
         (Actions.Crop, t.Crop ?? string.Empty),
         (Actions.Panorama, t.Panorama ?? string.Empty),
+        (Actions.ToggleGridOverlay, "Toggle grid overlay"),
         (Actions.ChangeBackground, t.ChangeBackground ?? string.Empty),
         (Actions.OptimizeImage, t.OptimizeImage ?? string.Empty),
     ];

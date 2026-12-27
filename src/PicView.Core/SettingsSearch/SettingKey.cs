@@ -37,6 +37,7 @@ public enum SettingKey
     AutoPlayMotionPhotos,
     AutoRecognizePanorama,
     ImageAliasing,
+    GridOverlay,
 
     // Window
     AutoFitWindow,

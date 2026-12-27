@@ -1,6 +1,7 @@
 ﻿using PicView.Core.Config;
 using PicView.Core.DebugTools;
 using PicView.Core.Gallery;
+using PicView.Core.GridOverlay;
 using PicView.Core.Localization;
 using R3;
 
@@ -25,6 +26,8 @@ public class GlobalSettingsViewModel
     public ExtraSettings? Extra { get; private set; }
 
     public BindableReactiveProperty<bool> IsIncludingSubdirectories { get; }
+
+    public BindableReactiveProperty<bool> IsGridOverlayEnabled { get; }
 
     /// <summary>
     /// Whether a folder is listed in the order the platform's file manager shows it in (ADR-0050).
@@ -149,6 +152,7 @@ public class GlobalSettingsViewModel
         _coalescedSave = save;
 
         IsIncludingSubdirectories = new BindableReactiveProperty<bool>(Settings.Sorting.IncludeSubDirectories);
+        IsGridOverlayEnabled = new BindableReactiveProperty<bool>(Settings.GridOverlay?.Enabled ?? false);
         IsFollowingSystemSorting = new BindableReactiveProperty<bool>(Settings.Sorting.FollowSystemSorting);
         IsFileHistoryEnabled = new BindableReactiveProperty<bool>(Settings.Navigation.IsFileHistoryEnabled);
         IsShowingFullPathInTitleBar = new BindableReactiveProperty<bool>(Settings.UIProperties.ShowFullPathInTitleBar);
@@ -181,6 +185,12 @@ public class GlobalSettingsViewModel
 
             _coalescedSave.WriteThrough(IsIncludingSubdirectories,
                 value => Settings.Sorting.IncludeSubDirectories = value);
+            _coalescedSave.WriteThrough(IsGridOverlayEnabled, value =>
+            {
+                Settings.GridOverlay ??= new GridOverlaySettings();
+                Settings.GridOverlay.Enabled = value;
+                GridOverlayNotifier.NotifyChanged();
+            });
             _coalescedSave.WriteThrough(IsFollowingSystemSorting,
                 value => Settings.Sorting.FollowSystemSorting = value);
             _coalescedSave.WriteThrough(IsFileHistoryEnabled, value =>

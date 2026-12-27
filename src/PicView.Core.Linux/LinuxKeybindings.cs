@@ -35,6 +35,7 @@ public static class LinuxKeybindings
                                                "Shift+D": "NextFolder",
                                                "F": "Flip",
                                                "G": "ToggleGallery",
+                                               "Shift+G": "ToggleGridOverlay",
                                                "J": "ResizeWindow",
                                                "K": "KeybindingsWindow",
                                                "L": "ToggleLooping",

@@ -65,6 +65,7 @@ public static class Actions
     public const string Flip = nameof(Flip);
     public const string Crop = nameof(Crop);
     public const string Panorama = nameof(Panorama);
+    public const string ToggleGridOverlay = nameof(ToggleGridOverlay);
     public const string ChangeBackground = nameof(ChangeBackground);
     public const string OptimizeImage = nameof(OptimizeImage);
     public const string ResizeImage = nameof(ResizeImage);

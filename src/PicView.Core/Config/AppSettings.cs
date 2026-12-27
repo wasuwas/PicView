@@ -21,6 +21,30 @@ public class AppSettings
     public StartUp? StartUp { get; set; }
     public Navigation? Navigation { get; set; }
     public AnimationSettings? Animation { get; set; }
+    public GridOverlaySettings? GridOverlay { get; set; }
+}
+
+public enum GridOverlayMode
+{
+    SpacingPx = 0,
+    Divisions = 1
+}
+
+public enum GridOverlayOrigin
+{
+    TopLeft = 0,
+    Center = 1
+}
+
+public class GridOverlaySettings
+{
+    public bool Enabled { get; set; } = false;
+    public GridOverlayMode Mode { get; set; } = GridOverlayMode.SpacingPx;
+    public int SpacingPx { get; set; } = 120;
+    public int Divisions { get; set; } = 10;
+    public GridOverlayOrigin Origin { get; set; } = GridOverlayOrigin.TopLeft;
+    public string Color { get; set; } = "#00ff00";
+    public int Opacity { get; set; } = 35;
 }
 
 /// <summary>

@@ -1,6 +1,7 @@
 ﻿using PicView.Core.ColorHandling;
 using PicView.Core.Config;
 using PicView.Core.DebugTools;
+using PicView.Core.GridOverlay;
 using R3;
 
 namespace PicView.Core.ViewModels;
@@ -83,6 +84,24 @@ public sealed class ExtraSettings
     public BindableReactiveProperty<int> ImageScalingIndex { get; } =
         new(Settings.ImageScaling.IsScalingSetToNearestNeighbor ? 1 : 0);
 
+    public BindableReactiveProperty<int> GridOverlayModeIndex { get; } =
+        new((int)(Settings.GridOverlay?.Mode ?? GridOverlayMode.SpacingPx));
+
+    public BindableReactiveProperty<decimal?> GridOverlaySpacingPx { get; } =
+        new(GridOverlayLayout.ClampSpacingPx(Settings.GridOverlay?.SpacingPx ?? GridOverlayLayout.DefaultSpacingPx));
+
+    public BindableReactiveProperty<decimal?> GridOverlayDivisions { get; } =
+        new(GridOverlayLayout.ClampDivisions(Settings.GridOverlay?.Divisions ?? GridOverlayLayout.DefaultDivisions));
+
+    public BindableReactiveProperty<int> GridOverlayOriginIndex { get; } =
+        new((int)(Settings.GridOverlay?.Origin ?? GridOverlayOrigin.TopLeft));
+
+    public BindableReactiveProperty<int> GridOverlayColorIndex { get; } =
+        new(GridOverlayLayout.ColorIndexOf(Settings.GridOverlay?.Color));
+
+    public BindableReactiveProperty<double> GridOverlayOpacity { get; } =
+        new(GridOverlayLayout.ClampOpacity(Settings.GridOverlay?.Opacity ?? GridOverlayLayout.DefaultOpacity));
+
     /// <summary>The window system PicView starts with on Linux, the index of <see cref="LinuxWindowSystem"/>.</summary>
     public BindableReactiveProperty<int> WindowSystemIndex { get; } = new((int)Settings.WindowProperties.WindowSystem);
 
@@ -149,6 +168,52 @@ public sealed class ExtraSettings
         save.WriteChoiceThrough(ImageScalingIndex,
             value => Settings.ImageScaling.IsScalingSetToNearestNeighbor = value == 1,
             static value => value is 0 or 1);
+        save.WriteChoiceThrough(GridOverlayModeIndex, value =>
+        {
+            Settings.GridOverlay ??= new GridOverlaySettings();
+            Settings.GridOverlay.Mode = (GridOverlayMode)value;
+            GridOverlayNotifier.NotifyChanged();
+        }, static value => Enum.IsDefined((GridOverlayMode)value));
+        save.WriteThrough(GridOverlaySpacingPx, value =>
+        {
+            if (value is null)
+            {
+                return;
+            }
+
+            Settings.GridOverlay ??= new GridOverlaySettings();
+            Settings.GridOverlay.SpacingPx = GridOverlayLayout.ClampSpacingPx((int)Math.Round(value.Value));
+            GridOverlayNotifier.NotifyChanged();
+        }, static value => value.HasValue);
+        save.WriteThrough(GridOverlayDivisions, value =>
+        {
+            if (value is null)
+            {
+                return;
+            }
+
+            Settings.GridOverlay ??= new GridOverlaySettings();
+            Settings.GridOverlay.Divisions = GridOverlayLayout.ClampDivisions((int)Math.Round(value.Value));
+            GridOverlayNotifier.NotifyChanged();
+        }, static value => value.HasValue);
+        save.WriteChoiceThrough(GridOverlayOriginIndex, value =>
+        {
+            Settings.GridOverlay ??= new GridOverlaySettings();
+            Settings.GridOverlay.Origin = (GridOverlayOrigin)value;
+            GridOverlayNotifier.NotifyChanged();
+        }, static value => Enum.IsDefined((GridOverlayOrigin)value));
+        save.WriteChoiceThrough(GridOverlayColorIndex, value =>
+        {
+            Settings.GridOverlay ??= new GridOverlaySettings();
+            Settings.GridOverlay.Color = GridOverlayLayout.ColorAt(value);
+            GridOverlayNotifier.NotifyChanged();
+        }, static value => value >= 0 && value < GridOverlayLayout.ColorPresets.Length);
+        save.WriteThrough(GridOverlayOpacity, value =>
+        {
+            Settings.GridOverlay ??= new GridOverlaySettings();
+            Settings.GridOverlay.Opacity = GridOverlayLayout.ClampOpacity((int)Math.Round(value));
+            GridOverlayNotifier.NotifyChanged();
+        }, static value => double.IsFinite(value));
         // The drop-down clears the language and puts it back while its page loads, which changes nothing
         save.WriteThrough(UserLanguage,
             value => Settings.UIProperties.UserLanguage = value,
