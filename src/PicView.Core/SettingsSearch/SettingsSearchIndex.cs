@@ -88,6 +88,8 @@ public static class SettingsSearchIndex
             t.Panorama, t.PanoramaHint, "Panorama Sphere 360 Equirectangular Pano");
         Add(SettingKey.ImageAliasing, t.ImageAliasing,
             t.HighQuality, t.NearestNeighbor, "Scaling Pixelated Nearest Neighbor");
+        Add(SettingKey.GridOverlay, "グリッド表示 (Grid Overlay)",
+            "Grid Overlay Spacing Divisions Origin Opacity Color グリッド 間隔 分割数 原点 不透明度 色");
 
         // Window
         StartCategory(SettingsCategory.Window, t.Window);
