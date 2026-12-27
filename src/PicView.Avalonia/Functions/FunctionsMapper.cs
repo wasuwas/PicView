@@ -212,6 +212,7 @@ public class FunctionsMapper : IActionRunner
             Actions.ResizeImage => ResizeImage,
             Actions.Crop => Crop,
             Actions.Panorama => Panorama,
+            Actions.ToggleGridOverlay => ToggleGridOverlay,
             Actions.Flip => Flip,
             Actions.OptimizeImage => OptimizeImage,
             Actions.ZoomToFit => ZoomToFit,
@@ -787,6 +788,8 @@ public class FunctionsMapper : IActionRunner
     }
 
     private ValueTask SideBySide() => ToggleHelper.Toggle(_vm.WindowSettings, static s => s.IsSideBySide);
+
+    private ValueTask ToggleGridOverlay() => ToggleHelper.ToggleGridOverlay(_vm, _mainWindow);
 
     // Comparing is the active tab's own
     private ValueTask Comparison()

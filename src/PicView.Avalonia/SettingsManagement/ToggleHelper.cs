@@ -88,6 +88,15 @@ public static class ToggleHelper
     public static ValueTask ToggleSubdirectories(MainWindowViewModel vm) =>
         Toggle(vm.AppSettings.Activate().IsIncludingSubdirectories);
 
+    public static async ValueTask ToggleGridOverlay(MainWindowViewModel vm, MainWindow mainWindow)
+    {
+        var setting = vm.AppSettings.Activate().IsGridOverlayEnabled;
+        var next = !setting.CurrentValue;
+        var tip = next ? "Grid overlay: ON" : "Grid overlay: OFF";
+        _ = TooltipHelper.ShowTooltipMessageAsync(tip, false, mainWindow, TimeSpan.FromSeconds(1.5));
+        await Toggle(setting).ConfigureAwait(false);
+    }
+
     /// <summary>
     /// Does nothing where there is no file manager to follow, as on Linux: turned on there, it would disable the
     /// sort options with no menu item to turn it off again.

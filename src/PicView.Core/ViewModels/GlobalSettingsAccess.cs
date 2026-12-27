@@ -235,6 +235,10 @@ public sealed class GlobalSettingsAccess : INotifyPropertyChanged
     public bool IsIncludingSubdirectories =>
         Current?.IsIncludingSubdirectories.CurrentValue ?? Settings.Sorting.IncludeSubDirectories;
 
+    /// <inheritdoc cref="GlobalSettingsViewModel.IsGridOverlayEnabled"/>
+    public bool IsGridOverlayEnabled =>
+        Current?.IsGridOverlayEnabled.CurrentValue ?? Settings.GridOverlay?.Enabled ?? false;
+
     /// <inheritdoc cref="GlobalSettingsViewModel.IsShowingTaskbarProgress"/>
     public bool IsShowingTaskbarProgress =>
         Current?.IsShowingTaskbarProgress.CurrentValue ?? Settings.UIProperties.IsTaskbarProgressEnabled;
@@ -271,6 +275,7 @@ public sealed class GlobalSettingsAccess : INotifyPropertyChanged
         Forward(settings.TitlebarStyle, nameof(TitlebarStyle));
         Forward(settings.IsFollowingSystemSorting, nameof(IsFollowingSystemSorting));
         Forward(settings.IsIncludingSubdirectories, nameof(IsIncludingSubdirectories));
+        Forward(settings.IsGridOverlayEnabled, nameof(IsGridOverlayEnabled));
         Forward(settings.IsShowingTaskbarProgress, nameof(IsShowingTaskbarProgress));
         Forward(settings.WindowMargin, nameof(WindowMargin));
         // Each re-announce too, so a clicked radio snaps back

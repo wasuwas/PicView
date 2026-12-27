@@ -291,6 +291,14 @@
             IsChecked="{Binding WindowSettings.IsSideBySide.Value, Mode=OneWay}"
             ToggleType="CheckBox" />
 
+        <!--  Toggle grid overlay  -->
+        <customControls:StyledMenuItem
+            Command="{CompiledBinding RunActionCommand}"
+            CommandParameter="{x:Static keybindings:Actions.ToggleGridOverlay}"
+            Header="グリッドを表示 (Grid)"
+            IsChecked="{Binding AppSettings.IsGridOverlayEnabled, Mode=OneWay}"
+            ToggleType="CheckBox" />
+
         <Separator />
 
         <!--  Toggle topmost  -->

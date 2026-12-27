@@ -124,5 +124,128 @@
             </StackPanel>
         </Border>
 
+        <!--  Image Grid Overlay  -->
+        <Border Classes="searchBorder" ui:SearchProperties.Key="GridOverlay">
+            <StackPanel Spacing="6">
+                <TextBlock
+                    Classes="txt bold"
+                    Margin="0,20,0,8"
+                    Text="グリッド表示 (Grid Overlay)" />
+
+                <customControls:TextToggleButton
+                    Classes="MenuItemHover settingsToggleButton"
+                    Command="{CompiledBinding MainWindows.ActiveWindow.Value.RunActionCommand}"
+                    CommandParameter="{x:Static keybindings:Actions.ToggleGridOverlay}"
+                    IsChecked="{CompiledBinding GlobalSettings.IsGridOverlayEnabled.Value,
+                                                Mode=OneWay}"
+                    Text="画像にグリッド線を表示"
+                    x:Name="GridOverlayToggleButton" />
+
+                <TextBlock
+                    Classes="txt"
+                    Margin="0,8,0,2"
+                    Text="指定方式" />
+                <ComboBox
+                    BorderThickness="1"
+                    FontFamily="/Assets/Fonts/Roboto-Medium.ttf#Roboto"
+                    Foreground="{DynamicResource MainTextColor}"
+                    Padding="5,7,0,7"
+                    SelectedIndex="{CompiledBinding GlobalSettings.Extra.GridOverlayModeIndex.Value,
+                                                    Mode=TwoWay}"
+                    Width="300"
+                    x:Name="GridOverlayModeBox">
+                    <ComboBoxItem Content="間隔 (元画像px)" Foreground="{DynamicResource MainTextColor}" />
+                    <ComboBoxItem Content="分割数 (横N分割・正方形)" Foreground="{DynamicResource MainTextColor}" />
+                </ComboBox>
+
+                <TextBlock
+                    Classes="txt"
+                    Margin="0,8,0,2"
+                    Text="間隔 (px: 4〜2000)" />
+                <NumericUpDown
+                    FormatString="0"
+                    Increment="10"
+                    Maximum="2000"
+                    Minimum="4"
+                    Value="{CompiledBinding GlobalSettings.Extra.GridOverlaySpacingPx.Value,
+                                            Mode=TwoWay}"
+                    Width="300"
+                    x:Name="GridOverlaySpacingInput" />
+
+                <TextBlock
+                    Classes="txt"
+                    Margin="0,8,0,2"
+                    Text="分割数 (2〜100)" />
+                <NumericUpDown
+                    FormatString="0"
+                    Increment="1"
+                    Maximum="100"
+                    Minimum="2"
+                    Value="{CompiledBinding GlobalSettings.Extra.GridOverlayDivisions.Value,
+                                            Mode=TwoWay}"
+                    Width="300"
+                    x:Name="GridOverlayDivisionsInput" />
+
+                <TextBlock
+                    Classes="txt"
+                    Margin="0,8,0,2"
+                    Text="原点" />
+                <ComboBox
+                    BorderThickness="1"
+                    FontFamily="/Assets/Fonts/Roboto-Medium.ttf#Roboto"
+                    Foreground="{DynamicResource MainTextColor}"
+                    Padding="5,7,0,7"
+                    SelectedIndex="{CompiledBinding GlobalSettings.Extra.GridOverlayOriginIndex.Value,
+                                                    Mode=TwoWay}"
+                    Width="300"
+                    x:Name="GridOverlayOriginBox">
+                    <ComboBoxItem Content="左上" Foreground="{DynamicResource MainTextColor}" />
+                    <ComboBoxItem Content="中央" Foreground="{DynamicResource MainTextColor}" />
+                </ComboBox>
+
+                <TextBlock
+                    Classes="txt"
+                    Margin="0,8,0,2"
+                    Text="色" />
+                <ComboBox
+                    BorderThickness="1"
+                    FontFamily="/Assets/Fonts/Roboto-Medium.ttf#Roboto"
+                    Foreground="{DynamicResource MainTextColor}"
+                    Padding="5,7,0,7"
+                    SelectedIndex="{CompiledBinding GlobalSettings.Extra.GridOverlayColorIndex.Value,
+                                                    Mode=TwoWay}"
+                    Width="300"
+                    x:Name="GridOverlayColorBox">
+                    <ComboBoxItem Content="緑 (#00ff00)" Foreground="{DynamicResource MainTextColor}" />
+                    <ComboBoxItem Content="シアン (#00ffff)" Foreground="{DynamicResource MainTextColor}" />
+                    <ComboBoxItem Content="マゼンタ (#ff00ff)" Foreground="{DynamicResource MainTextColor}" />
+                    <ComboBoxItem Content="白 (#ffffff)" Foreground="{DynamicResource MainTextColor}" />
+                    <ComboBoxItem Content="黄 (#ffff00)" Foreground="{DynamicResource MainTextColor}" />
+                </ComboBox>
+
+                <TextBlock
+                    Classes="txt"
+                    Margin="0,8,0,2"
+                    Text="不透明度 (%)" />
+                <customControls:CustomSlider
+                    Width="300"
+                    Height="30"
+                    HorizontalAlignment="Center"
+                    IsSnapToTickEnabled="True"
+                    Maximum="100"
+                    Minimum="10"
+                    TickFrequency="5"
+                    TickPlacement="BottomRight"
+                    Value="{CompiledBinding GlobalSettings.Extra.GridOverlayOpacity.Value,
+                                            Mode=TwoWay}" />
+                <TextBlock
+                    Margin="0,0,0,12"
+                    Classes="txt"
+                    FontFamily="/Assets/Fonts/Roboto-Bold.ttf#Roboto"
+                    Text="{CompiledBinding GlobalSettings.Extra.GridOverlayOpacity.Value,
+                                           Mode=OneWay, StringFormat={}{0:0}%}" />
+            </StackPanel>
+        </Border>
+
     </StackPanel>
 </UserControl>

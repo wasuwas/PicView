@@ -7,10 +7,12 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Metadata;
 using Avalonia.Rendering.Composition;
+using Avalonia.Threading;
 using PicView.Avalonia.AnimatedImage;
 using PicView.Avalonia.ImageHandling;
 using PicView.Core.Animation;
 using PicView.Core.DebugTools;
+using PicView.Core.GridOverlay;
 using PicView.Core.ImageDecoding;
 using PicView.Core.ViewModels;
 
@@ -115,6 +117,17 @@ public class PicBox : Control
     /// </summary>
     internal bool IsViewerImage { get; set; }
 
+    /// <summary>
+    /// Whether this image control should render the user-configured image-scoped grid overlay.
+    /// Enabled only for viewer images (not thumbnails or previews).
+    /// </summary>
+    internal bool ShowGridOverlay { get; set; }
+
+    /// <summary>
+    /// Current zoom factor applied by the enclosing <c>ZoomPanControl</c>, used to keep grid lines crisp.
+    /// </summary>
+    internal double GridZoomScale { get; set; } = 1.0;
+
     /// <summary>The player handed to the compositor handler; null while none is running.</summary>
     internal AnimationPlayer? Player { get; private set; }
 
@@ -209,6 +222,7 @@ public class PicBox : Control
     {
         base.OnAttachedToVisualTree(e);
         _isAttached = true;
+        GridOverlayNotifier.Changed += OnGridOverlayChanged;
         Opening = OpenPlayerAsync(Playback);
     }
 
@@ -216,8 +230,19 @@ public class PicBox : Control
     {
         base.OnDetachedFromVisualTree(e);
         _isAttached = false;
+        GridOverlayNotifier.Changed -= OnGridOverlayChanged;
         ClosePlayer();
         DestroyVisual();
+    }
+
+    private void OnGridOverlayChanged()
+    {
+        if (!ShowGridOverlay || !_isAttached)
+        {
+            return;
+        }
+
+        Dispatcher.UIThread.Post(InvalidateVisual, DispatcherPriority.Render);
     }
 
     /// <summary>
@@ -415,6 +440,11 @@ public class PicBox : Control
                 context.DrawImage(source, ToSourcePixels(source, sourceRect), destRect);
             }
 
+            if (ShowGridOverlay)
+            {
+                DrawGridOverlay(context, destRect, source, sourceSize);
+            }
+
             if (IsViewerImage)
             {
                 StartUp.FirstFrameActivation.ReportDrawn(this);
@@ -575,6 +605,55 @@ public class PicBox : Control
 
         var size = ImageSizeReader.Read(model.FileInfo);
         return new Size(size.Width, size.Height);
+    }
+
+    private void DrawGridOverlay(DrawingContext context, Rect destRect, IImage source, Size fallbackSourceSize)
+    {
+        var grid = Settings.GridOverlay;
+        if (grid is null || !grid.Enabled)
+        {
+            return;
+        }
+
+        var pixelSize = source is Bitmap bitmap
+            ? new Size(bitmap.PixelSize.Width, bitmap.PixelSize.Height)
+            : fallbackSourceSize;
+        var visualScale = double.IsFinite(GridZoomScale) && GridZoomScale > 0 ? GridZoomScale : 1.0;
+
+        var lines = GridOverlayLayout.ComputeLines(
+            destRect.X,
+            destRect.Y,
+            destRect.Width,
+            destRect.Height,
+            pixelSize.Width,
+            pixelSize.Height,
+            grid,
+            visualScale);
+        if (lines.VerticalX.Length == 0 && lines.HorizontalY.Length == 0)
+        {
+            return;
+        }
+
+        var normalizedColor = GridOverlayLayout.NormalizeColor(grid.Color);
+        var baseColor = Color.TryParse(normalizedColor, out var parsed) ? parsed : Colors.Lime;
+        var alpha = (byte)Math.Clamp(Math.Round(GridOverlayLayout.ClampOpacity(grid.Opacity) * 2.55), 1, 255);
+        var brush = new SolidColorBrush(Color.FromArgb(alpha, baseColor.R, baseColor.G, baseColor.B));
+        var thickness = 1.0 / visualScale;
+        var pen = new Pen(brush, thickness);
+
+        using (context.PushClip(destRect))
+        using (context.PushRenderOptions(new RenderOptions { EdgeMode = EdgeMode.Aliased }))
+        {
+            foreach (var x in lines.VerticalX)
+            {
+                context.DrawLine(pen, new Point(x, destRect.Top), new Point(x, destRect.Bottom));
+            }
+
+            foreach (var y in lines.HorizontalY)
+            {
+                context.DrawLine(pen, new Point(destRect.Left, y), new Point(destRect.Right, y));
+            }
+        }
     }
     
     #endregion Sizing

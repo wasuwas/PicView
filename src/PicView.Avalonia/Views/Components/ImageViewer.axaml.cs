@@ -46,6 +46,8 @@ public partial class ImageViewer : UserControl, IDisposable, INavigableContent, 
         // Only the main image's draw may publish the global settings at App Start, and only while its tab is the
         // active one of a visible window
         MainImage.IsViewerImage = true;
+        MainImage.ShowGridOverlay = true;
+        SecondaryImage.ShowGridOverlay = true;
         ZoomPanControl.ScaleChanged += OnScaleChanged;
         Panorama.ExitRequested += OnPanoramaExitRequested;
         ImageControlHelper.TriggerScalingModeUpdate(MainImage, true);
@@ -541,6 +543,13 @@ public partial class ImageViewer : UserControl, IDisposable, INavigableContent, 
     private void OnScaleChanged(double scale)
     {
         _tab.Zoom.SetFactor(scale);
+        MainImage.GridZoomScale = scale;
+        SecondaryImage.GridZoomScale = scale;
+        if (Settings.GridOverlay?.Enabled == true)
+        {
+            MainImage.InvalidateVisual();
+            SecondaryImage.InvalidateVisual();
+        }
         if (Settings.Zoom.IsShowingZoomPercentagePopup)
         {
             var message = StringExtensions.CombineWithPercentage(_tab.Zoom.Level.CurrentValue);
